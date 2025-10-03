@@ -1,6 +1,22 @@
+"""
+Module de recherche et de filtrage de mots dans un corpus de langue française.
+"""
+import unicodedata
+import random
+def enlever_accents(mot):
+    """
+    Supprime les accents d'un mot en utilisant unicodedata.
+    Args:
+        mot (str): mot à traiter
+    Returns:
+        str: mot sans accent
+    """
+    return ''.join(
+        c for c in unicodedata.normalize('NFD', mot)
+        if unicodedata.category(c) != 'Mn'
+    )
 #### Imports et définition des variables globales
 
-import random
 
 FILENAME = "corpus.txt"
 ALPHABET = list("abcdefghijklmnopqrstuvwxyz")
@@ -81,7 +97,12 @@ def mots_de_n_lettres(mots, n):
     >>> sorted(list(mots_de_n_lettres(mots,23)))[0]
     'constitutionnalisassent'
     >>> sorted(list(mots_de_n_lettres(mots,24)))
-    ['constitutionnalisassions', 'constitutionnaliseraient', 'hospitalo-universitaires', 'oto-rhino-laryngologiste']
+    [
+        'constitutionnalisassions',
+        'constitutionnaliseraient',
+        'hospitalo-universitaires',
+        'oto-rhino-laryngologiste'
+    ]
     >>> sorted(list(mots_de_n_lettres(mots,25)))
     ['anticonstitutionnellement', 'oto-rhino-laryngologistes']
     """
@@ -133,16 +154,22 @@ def cherche1(mots, start, stop, n):
     >>> len(m_z)
     796
     >>> sorted(list(m_z))[35:74:7]
-    ['zambèze', 'zézai', 'zinzin', 'zonzon', 'zouzou', 'zozotera']
+    [
+        'zambèze', 'zézai', 'zinzin', 'zonzon', 'zouzou', 'zozotera'
+    ]
     >>> sorted(list(m_z))[147:359:38]
-    ['zézai', 'zinzin', 'zonzon', 'zouzou', 'zozotera', 'zézai']
+    [
+        'zézai', 'zinzin', 'zonzon', 'zouzou', 'zozotera', 'zézai'
+    ]
     >>> sorted(list(m_z))[999::122]
     ['zézai', 'zinzin', 'zonzon', 'zouzou', 'zozotera', 'zézai']
     """
     return { mot for mot in mots if len(mot) == n and mot.startswith(start) and mot.endswith(stop) }
 
 # def cherche2(mots, lstart, lmid, lstop, nmin, nmax):
-#     """retourne le sous ensemble des mots de n lettres commençant par lstart, contenant lmid et finissant par lstop
+    # """
+    # retourne le sous ensemble des mots de n lettres commençant par lstart,
+    # contenant lmid et finissant par lstop
 
 #     Args:
 #         mots (set): ensemble de mots
@@ -152,8 +179,9 @@ def cherche1(mots, start, stop, n):
 #         nmin (int): nombre de lettres minimum
 #         nmax (int): nombre de lettres maximum
 
-#     Returns:
-#         set: sous ensemble des mots de n lettres commençant par lstart, contenant lmid et finissant par lstop
+    # Returns:
+    #     set: sous ensemble des mots de n lettres commençant par lstart,
+    #     contenant lmid et finissant par lstop
 
 #     >>> mots = ensemble_mots(FILENAME)
 #     >>> mab17ez = cherche2(mots, 'a', 'b', 'z', 17, 17)
@@ -185,48 +213,62 @@ def cherche1(mots, start, stop, n):
 
     # return start & mid & stop
 
-def cherche2(ensemble_mots, lstart, lmid, lstop, nmin, nmax):
+def cherche2(mots_ensemble, lstart, lmid, lstop, longueur):
+    """
+    Filtre les mots selon les critères donnés (longueur, début, milieu, fin),
+    en ignorant les accents pour la recherche.
+    """
     sous_ensemble = set()
-
-    for mot in ensemble_mots:
-        # Vérifier la longueur du mot
-        if nmin <= len(mot) <= nmax:
-            # Si lstart est vide, on accepte tous les mots, sinon on vérifie
-            if not lstart or any(mot.startswith(start) for start in lstart):
-                # Si lmid est vide, on accepte tous les mots, sinon on vérifie au milieu
-                if not lmid or any(mid in mot[1:-1] for mid in lmid):
-                    # Si lstop est vide, on accepte tous les mots, sinon on vérifie la fin
-                    if not lstop or any(mot.endswith(stop) for stop in lstop):
+    nmin = longueur[0]
+    nmax = longueur[1]
+    # On prépare les versions sans accents des critères
+    lstart_sans = [enlever_accents(s) for s in lstart]
+    lmid_sans = [enlever_accents(s) for s in lmid]
+    lstop_sans = [enlever_accents(s) for s in lstop]
+    for mot in mots_ensemble:
+        mot_sans = enlever_accents(mot)
+        # Vérifier la longueur
+        if nmin <= len(mot_sans) <= nmax:
+            # Début
+            if not lstart or any(mot_sans.startswith(start) for start in lstart_sans):
+                # Milieu
+                if not lmid or any(
+                    (mot_sans.find(mid) > 0 and mot_sans.find(mid) < len(mot_sans) - len(mid))
+                    for mid in lmid_sans
+                ):
+                    # Fin
+                    if not lstop or any(mot_sans.endswith(stop) for stop in lstop_sans):
                         sous_ensemble.add(mot)
-
     return sous_ensemble
-
 
 #### Fonction principale
 
 
 def main():
-    pass
-    # mots = read_data(FILENAME)
-    # print( [ mots[i] for i in [24499, 28281, 57305, 118091, 199316, 223435, 336455] ] )
+    """Fonction principale du module."""
+    mots = read_data(FILENAME)
+    print( [ mots[i] for i in [24499, 28281, 57305, 118091, 199316, 223435, 336455] ] )
     ens = ensemble_mots(FILENAME)
-    # print( [ mot for mot in ["chronophage", "procrastinateur", "dangerosité", "gratifiant"] if mot in ens ] )
+    mots_a_tester = [
+        "chronophage", "procrastinateur", "dangerosité", "gratifiant"
+    ]
+    print([mot for mot in mots_a_tester if mot in ens])
     m17 = mots_de_n_lettres(ens, 17)
     print(len(m17))
-    print( random.sample(list(m17), 10) )
-    # mk = mots_avec(ens, 'k')
-    # print(len(mk))
-    # print( random.sample(list(mk), 5) )
-    # moo = mots_avec(ens, 'oo')
-    # print(len(moo))
-    # print( random.sample(list(moo), 5) )
-    # mz14 = cherche1(ens, 'z', '', 14)
-    # print(mz14)
-    # m21z = cherche1(ens, '', 'z', 21)
-    # print(m21z)
+    print(random.sample(list(m17), 10))
+    mk = mots_avec(ens, 'k')
+    print(len(mk))
+    print(random.sample(list(mk), 5))
+    moo = mots_avec(ens, 'oo')
+    print(len(moo))
+    print(random.sample(list(moo), 5))
+    mz14 = cherche1(ens, 'z', '', 14)
+    print(mz14)
+    m21z = cherche1(ens, '', 'z', 21)
+    print(m21z)
     mab17ez = mots_avec(cherche1(ens, 'sur', 'ons', 17), 'x')
     print(mab17ez)
-    res = cherche2(ens, VOYELLES, [], CONSONNES, 21, 21)
+    res = cherche2(ens, VOYELLES, [], CONSONNES, (21, 21))
     print(res)
 
 
@@ -234,36 +276,19 @@ def main():
 if __name__ == "__main__":
     main()
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 # def main():
 #     mots = liste_mots(FILENAME)
-    
+    #
 #     print( [ mots[i] for i in [24499, 28281, 57305, 118091, 199316, 223435, 336455] ])
-#     # ['bachi-bouzouks', 'bayadères', 'coloquintes', 'ectoplasmes', 'macchabées', 'oryctéropes', 'zouaves']
-    
-#     print([ mot for mot in ["chronophage", "procrastinateur", "dangerosité", "gratifiant"] if mot in mots ])
-#     # ['dangerosité', 'gratifiant']
-    
-#     m7 = mots_de_n_lettres(mots, 7)
+    # ['bachi-bouzouks', 'bayadères', 'coloquintes',
+    #  'ectoplasmes', 'macchabées', 'oryctéropes', 'zouaves']
+    # print([
+    #     mot for mot in ["chronophage", "procrastinateur", "dangerosité", "gratifiant"]
+    #     if mot in mots
+    # ])
+    # ['dangerosité', 'gratifiant']
+    #
+    # m7 = mots_de_n_lettres(mots, 7)
 #     print(len(m7))
 #     # # 27945 mots de 7 lettres
 #     print( random.sample(list(m7), 5))
@@ -287,11 +312,11 @@ if __name__ == "__main__":
 #     # 35177 mots contenant un z
 
 #     m_z = { mot for mot in mz if mot.startswith('z')}
-#     print(len(m_z))    
+    # print(len(m_z))
 #     # 796 mots commençant par z
 
 #     mz_ = { mot for mot in mz if mot.endswith('z')}
-#     print(len(mz_))    
+    # print(len(mz_))
 #     # 33118 mots terminant par z
 
 #     mznt = mz - m_z - mz_
@@ -304,11 +329,10 @@ if __name__ == "__main__":
 #     print(mznt&mk)
 
 #     m_k = { mot for mot in mk if mot.startswith('k')}
-#     print(len(m_k))    
+    # print(len(m_k))
 #     # 491 mots commençant par k
-
 #     mk_ = { mot for mot in mk if mot.endswith('k')}
-#     print(len(mk_))    
+    # print(len(mk_))
 #     # 84 mots terminant par k
 
 #     mknt = mk - m_k - mk_
@@ -321,7 +345,3 @@ if __name__ == "__main__":
 
 # if __name__ == "__main__":
 #     main()
-    
-
-
-

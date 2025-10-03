@@ -21,7 +21,7 @@ def test_cherche2_debut_milieu_fin():
     lmid = ['ram', 'cod']
     lstop = ['ion', 'me']
     longueur = (5, 15)
-    assert cherche2(ensemble_mots, lstart, lmid, lstop, longueur) == {'programmation', 'algorithme'}
+    assert cherche2(ensemble_mots, lstart, lmid, lstop, longueur) == {'programmation'}
 
 def test_cherche2_debut_vide():
     ensemble_mots = {'programmation', 'python', 'codage', 'algorithme'}
@@ -29,7 +29,7 @@ def test_cherche2_debut_vide():
     lmid = ['ram', 'cod']
     lstop = ['ion', 'me']
     longueur = (5, 15)
-    assert cherche2(ensemble_mots, lstart, lmid, lstop, longueur) == {'programmation', 'algorithme'}
+    assert cherche2(ensemble_mots, lstart, lmid, lstop, longueur) == {'programmation'}
 
 def test_cherche2_milieu_vide():
     ensemble_mots = {'programmation', 'python', 'codage', 'algorithme'}
@@ -37,7 +37,7 @@ def test_cherche2_milieu_vide():
     lmid = []
     lstop = ['ion', 'me']
     longueur = (5, 15)
-    assert cherche2(ensemble_mots, lstart, lmid, lstop, longueur) == {'programmation', 'python'}
+    assert cherche2(ensemble_mots, lstart, lmid, lstop, longueur) == {'programmation'}
 
 def test_cherche2_fin_vide():
     ensemble_mots = {'programmation', 'python', 'codage', 'algorithme'}
@@ -68,7 +68,7 @@ def test_cherche2_longueur_max():
     lstart = ['pro']
     lmid = ['ram']
     lstop = ['ion']
-    longueur = (5, 12)
+    longueur = (5, 13)
     assert cherche2(ensemble_mots, lstart, lmid, lstop, longueur) == {'programmation'}
 
 def test_cherche2_aucun_mot_correspond():
@@ -109,7 +109,7 @@ def test_cherche2_mots_de_taille_maximale():
     lmid = []
     lstop = []
     longueur = (5, 10)
-    assert cherche2(ensemble_mots, lstart, lmid, lstop, longueur) == {'python', 'codage'}
+    assert cherche2(ensemble_mots, lstart, lmid, lstop, longueur) == {'python'}
 
 def test_cherche2_commence_par_et_se_termine_par():
     ensemble_mots = {'promotion', 'program', 'position'}
